@@ -1,27 +1,42 @@
 # iPod 1st Gen - 2001
 
-A 2001-style product file and a Three.js reconstruction of the first mechanical-wheel iPod. Run from this directory with Node.js 20 or newer.
+A playable reconstruction of the first iPod. Pick it up, turn the mechanical wheel and browse your music on the 160 × 128 monochrome screen. The white studio opens from a product page styled after the 2001 web.
+
+## Run locally
+
+You'll need Node.js 20 or newer and a browser with WebGL 2.
 
 ```sh
+git clone https://github.com/kaori050/ipod-1st-gen-2001.git
+cd ipod-1st-gen-2001
 npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Overview contains a local illustrated front elevation. Specifications and Reference contain hardware details and a credited period-hardware photograph with a source link. Start Simulation opens the white studio.
+Open [the local studio](http://127.0.0.1:5173/), choose **Start Simulation**, then press the bottom **Play/Pause** button on the iPod to hear *First Light*, the included 16-second demo.
 
-## Hardware
+## Using the iPod
 
-Drag the casing or LCD to lift and turn the unit. Release to settle it onto the floor. Drag around the wheel, or scroll while pointing at it. Press Select to enter, Menu to return, and Play/Pause or Previous/Next for transport. The switch on the top edge locks the controls. Click a socket to insert or withdraw a connector tip. The mechanical wheel moves independently of the four surrounding buttons.
+| Control | What it does |
+| --- | --- |
+| Casing or screen | Drag to lift and rotate. Release to set the iPod down. |
+| Scroll wheel | Drag in a circle or scroll over it to browse. In Now Playing it adjusts the volume. |
+| Center button / Menu | Open the selected item / go back one level. |
+| Play/Pause, Previous, Next | Control playback or change tracks. |
+| Hold switch | Lock or unlock the controls. |
+| Top sockets | Click to insert or remove a connector tip. |
 
-The 160 × 128 LCD contains a recreated menu system with playlists, browsing by artist/album/song, repeat, shuffle, backlight, a clock, Brick, and Now Playing. Turn the wheel during Now Playing to change volume. An original 16-second demo, First Light, is included.
+The buttons, wheel and casing each have their own synthesized sounds. Devices with vibration support also provide tactile feedback. The Extras menu includes a clock and Brick.
 
-A user gesture unlocks Web Audio. Wheel detents, switch travel, button presses, pickup and set-down each trigger a different synthesized transient. Supported devices also vibrate. Feedback depends on browser and system settings.
+## Your music and artwork
 
-## Music and decals
+**Add track** accepts local audio files, direct audio URLs and track links from YouTube Music, Spotify and SoundCloud. Streaming links use the service's embedded player, so availability depends on the track and your account. Use your device volume for Spotify.
 
-Add track accepts local audio, direct media URLs, and shared track URLs for YouTube Music, Spotify and SoundCloud. The service shortcuts open a new tab. Paste a track link and optionally give it a display title. The sync animation adds a session entry. Hosted streams play through official embedded players. A service may require a playback gesture, sign-in or a preview, or prohibit embedding a particular track. Spotify's embed uses device volume. Local audio and compatible direct URLs use the browser audio element. Uploaded files stay on the device. Refresh clears imports and decals.
+**Rear decal** lets you place an image on the steel back and adjust its size and position. Local files stay on your device. Refreshing clears imported tracks and decals. Returning to the archive pauses playback and keeps your place in the track.
 
-Rear decal turns the case around. Upload an image and position or resize it with the three sliders. The image retains its aspect ratio and is attached to the device.
+## Earlier version
+
+The [dark-room edition](https://github.com/kaori050/ipod-1st-gen-2001/tree/dark-room) places the iPod on a desk with a detachable FireWire cable.
 
 ## Replacing the hardware
 
