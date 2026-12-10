@@ -2,7 +2,7 @@ import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const W=2.15,H=3.55,D=.69;
-const white=new T.MeshPhysicalMaterial({color:0xf4f3ec,roughness:.27,clearcoat:1});
+const white=new T.MeshPhysicalMaterial({color:0xf4f3ec,roughness:.27,clearcoat:.9,clearcoatRoughness:.16});
 const chrome=new T.MeshStandardMaterial({color:0xd9dedf,metalness:1,roughness:.16});
 const dark=new T.MeshStandardMaterial({color:0x252825,roughness:.64});
 const mesh=(geometry,material)=>new T.Mesh(geometry,material);
@@ -13,9 +13,15 @@ function label(text,w,h,color='#666963'){
   const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
   return mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
 }
-function disc(r,d,mat){const o=mesh(new T.CylinderGeometry(r,r,d,96),mat);o.geometry.rotateX(Math.PI/2);return o}
+function disc(r,d,mat){
+  const bevel=Math.min(.012,d/3);
+  const profile=[[0,-d/2],[r-bevel,-d/2],[r,-d/2+bevel],[r,d/2-bevel],[r-bevel,d/2],[0,d/2]];
+  const geometry=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),96);
+  geometry.rotateX(Math.PI/2);
+  return mesh(geometry,mat);
+}
 function segment(start){
-  const shape=new T.Shape();shape.absarc(0,0,.865,start,start+Math.PI/2-.022,false);shape.absarc(0,0,.65,start+Math.PI/2-.022,start,true);shape.closePath();
+  const shape=new T.Shape();shape.absarc(0,0,.865,start,start+Math.PI/2-.035,false);shape.absarc(0,0,.65,start+Math.PI/2-.035,start,true);shape.closePath();
   return mesh(new T.ExtrudeGeometry(shape,{depth:.025,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:32}),white)
 }
 export function createHardware(os){
@@ -24,16 +30,17 @@ export function createHardware(os){
   put(box(W,H,D,.18,chrome),0,0,0);
   put(box(W-.012,H-.012,.24,.13,white),0,0,.246);
   const texture=new T.CanvasTexture(os.screen);texture.magFilter=T.NearestFilter;texture.minFilter=T.NearestFilter;texture.colorSpace=T.SRGBColorSpace;
-  put(box(1.59,1.30,.05,.034,new T.MeshStandardMaterial({color:0xc2c5b8})),0,.82,.368);
+  put(box(1.59,1.30,.05,.034,new T.MeshStandardMaterial({color:0x898c80})),0,.82,.368);
   const screenMat=new T.MeshBasicMaterial({map:texture});
   put(mesh(new T.PlaneGeometry(1.48,1.184),screenMat),0,.82,.396,'screen');
   const cy=-.775;
-  put(disc(.875,.022,new T.MeshStandardMaterial({color:0x92948c})),0,cy,.368);
-  const buttons=[['menu','menu',Math.PI/2],['prev','◀◀',Math.PI],['play','▶Ⅱ',Math.PI*1.5],['next','▶▶',0]];
-  for(const [name,text,angle] of buttons){const o=put(segment(angle-Math.PI/4+.011),0,cy,.378,name);put(label(text,.22,.11),Math.cos(angle)*.765,Math.sin(angle)*.765,.034,null,o)}
-  const wheel=put(disc(.645,.052,white),0,cy,.39,'wheel');
+  put(disc(.875,.022,new T.MeshStandardMaterial({color:0x595b56})),0,cy,.368);
+  const buttons=[['menu','menu',Math.PI/2],['prev','|◀◀',Math.PI],['play','▶Ⅱ',Math.PI*1.5],['next','▶▶|',0]];
+  for(const [name,text,angle] of buttons){const o=put(segment(angle-Math.PI/4+.011),0,cy,.378,name);put(label(text,.46,.19,'#41433e'),Math.cos(angle)*.765,Math.sin(angle)*.765,.034,null,o)}
+  const wheel=put(disc(.634,.052,new T.MeshStandardMaterial({color:0xd9d8d1,roughness:.48})),0,cy,.39,'wheel');
   const mark=put(label('·',.025,.04,'#a6a69e'),0,.58,.028,null,wheel);mark.renderOrder=1;
-  put(disc(.275,.06,white),0,cy,.412,'select');
+  put(disc(.289,.02,dark),0,cy,.412);
+  put(disc(.278,.06,white),0,cy,.412,'select');
   const fire=put(box(.50,.016,.26,.008,dark),-.16,H/2,.006,'firewire');
   put(box(.34,.014,.065,.006,chrome),0,.012,0,null,fire);
   const jack=put(mesh(new T.CylinderGeometry(.102,.102,.016,32),dark),.72,H/2,0,'jack');

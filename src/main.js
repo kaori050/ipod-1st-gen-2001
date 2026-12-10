@@ -21,6 +21,8 @@ $('start').onclick=async()=>{
   starting=false;
 };
 $('back').onclick=()=>{studio?.pause();player.pause();$('studio').hidden=true;$('archive').hidden=false;$('start').focus()};
+const toolsMenu=document.querySelector('.studio-tools details');
+for(const button of toolsMenu.querySelectorAll('button'))button.addEventListener('click',()=>{toolsMenu.open=false});
 $('load').onclick=()=>$('library').showModal();
 $('decal').onclick=()=>{studio?.rear();$('stickers').showModal()};
 $('done').onclick=()=>$('stickers').close();
