@@ -1,10 +1,12 @@
 # iPod 1st Gen - 2001
 
+[Open the iPod studio on GitHub Pages](https://kaori050.github.io/ipod-1st-gen-2001/)
+
 A playable reconstruction of the first iPod. Pick it up, turn the mechanical wheel and browse your music on the 160 × 128 monochrome screen. The studio opens from a product page styled after the 2001 web.
 
 ## Run locally
 
-You'll need Node.js 20 or newer and a browser with WebGL 2.
+You'll need Node.js 22.12 or newer and a browser with WebGL 2.
 
 ```sh
 git clone https://github.com/kaori050/ipod-1st-gen-2001.git
@@ -30,13 +32,13 @@ The buttons, wheel and casing each have their own synthesized sounds. Devices wi
 
 ## Your music and artwork
 
-Open **Studio** in the upper-right corner for music, decals and the archive. **Add track** accepts local audio files, direct audio URLs and track links from YouTube Music, Spotify and SoundCloud. Streaming links use the service's embedded player, so availability depends on the track and your account. Use your device volume for Spotify.
+Use **Add track** in the upper-right corner for music, or **Studio** for decals and the archive. **Add track** accepts local audio files, direct audio URLs and track links from YouTube Music, Spotify and SoundCloud. Streaming links use the service's embedded player, so availability depends on the track and your account. Use your device volume for Spotify.
 
 **Rear decal** lets you place an image on the steel back and adjust its size and position. Local files stay on your device. Refreshing clears imported tracks and decals. Returning to the archive pauses playback and keeps your place in the track.
 
-## Earlier version
+## GitHub Pages
 
-The [dark-room edition](https://github.com/kaori050/ipod-1st-gen-2001/tree/dark-room) places the iPod on a desk with a detachable FireWire cable.
+Select **GitHub Actions** in Settings → Pages. Every push to main builds the site and publishes the contents of dist. To test the same bundle locally, run `npm run build` and `npm run preview`.
 
 ## Replacing the hardware
 

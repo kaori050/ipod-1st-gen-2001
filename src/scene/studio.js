@@ -15,7 +15,7 @@ export function createStudio(el,os,notice){
   const ctx=shadowCanvas.getContext('2d'),gradient=ctx.createRadialGradient(64,64,0,64,64,63);gradient.addColorStop(0,'rgba(40,42,38,.44)');gradient.addColorStop(1,'rgba(40,42,38,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
   const contact=new T.Mesh(new T.PlaneGeometry(3.35,1.95),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=.008;scene.add(contact);
   const device=createHardware(os),root=device.root;scene.add(root);root.rotation.set(-.10,-.23,-.025);
-  device.loadCustom('./public/models/ipod.glb').catch(()=>notice('Custom model could not load. Showing the procedural iPod.'));
+  device.loadCustom('./models/ipod.glb').catch(()=>notice('Custom model could not load. Showing the procedural iPod.'));
   const ray=new T.Raycaster(),uv=new T.Vector2(),plane=new T.Plane(),hitPoint=new T.Vector3(),normal=new T.Vector3(),wheelCenter=new T.Vector3();
   const cast=e=>{const r=el.getBoundingClientRect();uv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(uv,camera)};
   function hit(e){cast(e);const hits=ray.intersectObject(root,true);for(const h of hits){let o=h.object,visible=true,key='';while(o&&o!==root){if(!o.visible)visible=false;if(o.name in device.parts)key=o.name;o=o.parent}if(visible)return key||'body'}return ''}

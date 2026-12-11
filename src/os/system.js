@@ -1,5 +1,5 @@
 export function createOS(player) {
-  const tracks=[{name:'First Light',artist:'Hardware Archive',album:'Studio Sessions',kind:'audio',id:'./public/audio/first-light.wav'}];
+  const tracks=[{name:'First Light',artist:'Hardware Archive',album:'Studio Sessions',kind:'audio',id:'./audio/first-light.wav'}];
   let stack=[{name:'iPod',cursor:0}], current=-1,hold=false,backlight=false,repeat=false,shuffle=false,volumeUntil=0, sync='',version=0;
   let ball,paddle,blocks,lives,previous=0;
   const page=()=>stack.at(-1),push=name=>stack.push({name,cursor:0});

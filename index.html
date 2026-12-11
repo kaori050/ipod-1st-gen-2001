@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#e6e5df"><title>iPod 1st Gen - 2001</title><link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+</head>
 <body>
 <main id="archive">
 <header class="mast"><span class="archiveMark" aria-hidden="true">▥</span><strong>Hardware Archive</strong><span class="mastRight">PERSONAL AUDIO &nbsp; / &nbsp; 2001</span></header>
@@ -14,9 +14,9 @@
 <footer class="launch"><div><span class="cube">◇</span><b>Interactive hardware simulation</b></div><button id="start">Start Simulation <strong>→</strong></button></footer>
 </article><footer class="deskfoot"><span>HARDWARE ARCHIVE</span><span>2001 &nbsp; / &nbsp; PERSONAL AUDIO</span></footer></main>
 <section id="studio" hidden aria-label="iPod simulation"><div id="viewport"></div><aside class="studio-tools" aria-label="Studio controls">
-<details><summary>Studio</summary><div class="studio-actions">
-<button id="load">Add track…</button><button id="decal">Rear decal…</button><button id="back">Back to archive</button>
-</div></details><div id="hint" role="status"></div><div id="provider"></div></aside></section>
+<div class="studio-menu"><button id="load">Add track…</button><details><summary>Studio</summary><div class="studio-actions">
+<button id="decal">Rear decal…</button><button id="back">Back to archive</button>
+</div></details></div><div id="hint" role="status"></div><div id="provider"></div></aside></section>
 <dialog id="library"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Add track</h2><label>Local audio <input id="audioFile" type="file" accept="audio/*" multiple></label><hr><h3>Online Track / Link</h3><div class="services"><a target="_blank" rel="noopener" href="https://music.youtube.com/">YouTube Music ↗</a><a target="_blank" rel="noopener" href="https://open.spotify.com/">Spotify ↗</a><a target="_blank" rel="noopener" href="https://soundcloud.com/">SoundCloud ↗</a></div><form id="linkForm"><label>Track link<input type="url" required id="url" placeholder="https://"></label><label>Track title (optional)<input id="trackTitle" maxlength="80"></label><button>Sync to iPod</button></form><p id="sync" role="status">Tracks stay in this session.</p></dialog>
 <dialog id="stickers"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Rear decal</h2><label>Choose an image<input type="file" accept="image/*" id="imageFile"></label><label>Horizontal<input id="dx" type="range" min="-100" max="100" value="0"></label><label>Vertical<input id="dy" type="range" min="-100" max="100" value="0"></label><label>Size<input id="size" type="range" min="10" max="95" value="55"></label><button id="done">Apply</button></dialog>
 <script type="module" src="./src/main.js"></script></body></html>

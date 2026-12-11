@@ -11,7 +11,7 @@ for(const tab of document.querySelectorAll('.tab'))tab.onclick=()=>{
   for(const other of document.querySelectorAll('.tab')){
     const selected=other===tab;other.classList.toggle('active',selected);other.setAttribute('aria-pressed',selected);$(other.dataset.tab).hidden=!selected;
   }
-  if(tab.dataset.tab==='reference'&&!photo.src)photo.src='https://www.dimensionapple.com/img/photos-exact-dk-20261113/ipod-2001-5gb-front.jpg';
+  if(tab.dataset.tab==='reference'&&!photo.src)photo.src='./images/ipod-front.jpg';
 };
 $('start').onclick=async()=>{
   if(starting)return;starting=true;unlock();$('archive').hidden=true;$('studio').hidden=false;
