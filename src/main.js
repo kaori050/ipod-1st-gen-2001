@@ -3,7 +3,7 @@ import {unlock} from './audio/mechanics.js';
 import {createOS} from './os/system.js';
 const $=id=>document.getElementById(id);
 const player=createPlayer($('provider'),notice,()=>os.next(1,true)),os=createOS(player);
-let studio,starting=false,decalRequest=0;
+let studio,starting=false,decoding=false;
 function notice(message){$('hint').textContent=message}
 const photo=$('photo');
 photo.onerror=()=>{photo.hidden=true;$('photoFallback').hidden=false};
@@ -24,16 +24,34 @@ $('back').onclick=()=>{studio?.pause();player.pause();$('studio').hidden=true;$(
 const toolsMenu=document.querySelector('.studio-tools details');
 for(const button of toolsMenu.querySelectorAll('button'))button.addEventListener('click',()=>{toolsMenu.open=false});
 $('load').onclick=()=>$('library').showModal();
-$('decal').onclick=()=>{studio?.rear();$('stickers').showModal()};
+function refreshStickers(){
+  const {layers,index,limit}=studio.stickers;
+  $('layer').replaceChildren(...layers.map((layer,i)=>new Option((i+1)+'. '+layer.name,i)));
+  $('layer').selectedIndex=index;
+  const layer=layers[index];
+  for(const [id,key] of [['dx','x'],['dy','y'],['size','size']]){
+    $(id).disabled=!layer;
+    if(layer) $(id).value=Math.round(layer[key]*100);
+  }
+  $('removeSticker').disabled=$('layer').disabled=!layer;
+  $('imageFile').disabled=decoding||layers.length>=limit;
+  $('stickerStatus').textContent=layers.length+' / '+limit+' stickers';
+}
+$('decal').onclick=()=>{if(studio){studio.rear();refreshStickers();$('stickers').showModal()}};
 $('done').onclick=()=>$('stickers').close();
-function place(){studio?.placeDecal(Number($('dx').value)/100,Number($('dy').value)/100,Number($('size').value)/100)}
+$('layer').onchange=e=>{studio.stickers.select(e.target.selectedIndex);refreshStickers()};
+$('removeSticker').onclick=()=>{studio.stickers.remove();refreshStickers()};
+function place(){studio.stickers.place(Number($('dx').value)/100,Number($('dy').value)/100,Number($('size').value)/100)}
 for(const id of ['dx','dy','size'])$(id).oninput=place;
 $('imageFile').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;
-  const stamp=++decalRequest,url=URL.createObjectURL(file),img=new Image();img.src=url;
-  try{await img.decode();if(stamp===decalRequest){studio?.setDecal(img);place()}}
-  catch{notice('The decal could not be decoded. Try a PNG or JPEG.')}
-  finally{URL.revokeObjectURL(url)}
+  const file=e.target.files[0];if(!file||decoding)return;
+  decoding=true;refreshStickers();e.target.value='';
+  const url=URL.createObjectURL(file),img=new Image();img.src=url;
+  let failed=false;
+  try{await img.decode();studio.stickers.add(img,file.name)}
+  catch{failed=true}
+  finally{URL.revokeObjectURL(url);decoding=false;refreshStickers()}
+  if(failed)$('stickerStatus').textContent='Could not read the image. Try PNG or WebP.';
 };
 let queue=Promise.resolve();
 function sync(tracks){

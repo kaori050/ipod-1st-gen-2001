@@ -1,9 +1,11 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {crystal,engraving,keyedSocket} from './finishes.js';
+import {makeStickers} from './stickers.js';
 const W=2.15,H=3.55,D=.69;
 const white=new T.MeshPhysicalMaterial({color:0xf4f3ec,roughness:.27,clearcoat:.9,clearcoatRoughness:.16});
-const chrome=new T.MeshStandardMaterial({color:0xd9dedf,metalness:1,roughness:.16});
+const chrome=new T.MeshPhysicalMaterial({color:0xe9eced,metalness:1,roughness:.11,anisotropy:.38,anisotropyRotation:Math.PI/2});
 const dark=new T.MeshStandardMaterial({color:0x252825,roughness:.64});
 const mesh=(geometry,material)=>new T.Mesh(geometry,material);
 const box=(x,y,z,r,mat)=>mesh(new RoundedBoxGeometry(x,y,z,4,r),mat);
@@ -27,8 +29,10 @@ function segment(start){
 export function createHardware(os){
   const root=new T.Group(),body=new T.Group(),parts={};root.add(body);
   function put(o,x,y,z,name,parent=body){o.position.set(x,y,z);parent.add(o);if(name){o.name=name;parts[name]=o}return o}
-  put(box(W,H,D,.18,chrome),0,0,0);
-  put(box(W-.012,H-.012,.24,.13,white),0,0,.246);
+  put(box(W,H,D-.13,.15,chrome),0,0,-.065);
+  put(box(W-.025,H-.025,.024,.012,dark),0,0,.214);
+  put(box(W-.09,H-.09,.17,.08,white),0,0,.28);
+  put(crystal(W,H),0,0,.227);
   const texture=new T.CanvasTexture(os.screen);texture.magFilter=T.NearestFilter;texture.minFilter=T.NearestFilter;texture.colorSpace=T.SRGBColorSpace;
   put(box(1.59,1.30,.05,.034,new T.MeshStandardMaterial({color:0x898c80})),0,.82,.368);
   const screenMat=new T.MeshBasicMaterial({map:texture});
@@ -38,22 +42,37 @@ export function createHardware(os){
   const buttons=[['menu','menu',Math.PI/2],['prev','|◀◀',Math.PI],['play','▶Ⅱ',Math.PI*1.5],['next','▶▶|',0]];
   for(const [name,text,angle] of buttons){const o=put(segment(angle-Math.PI/4+.011),0,cy,.378,name);put(label(text,.46,.19,'#41433e'),Math.cos(angle)*.765,Math.sin(angle)*.765,.034,null,o)}
   const wheel=put(disc(.634,.052,new T.MeshStandardMaterial({color:0xd9d8d1,roughness:.48})),0,cy,.39,'wheel');
+  const groove=new T.MeshStandardMaterial({color:0xc9c9c1,roughness:.48});
+  for(const radius of [.311,.61]){
+    put(mesh(new T.TorusGeometry(radius,.0028,6,96),groove),0,0,.026,null,wheel);
+  }
   const mark=put(label('·',.025,.04,'#a6a69e'),0,.58,.028,null,wheel);mark.renderOrder=1;
   put(disc(.289,.02,dark),0,cy,.412);
   put(disc(.278,.06,white),0,cy,.412,'select');
-  const fire=put(box(.50,.016,.26,.008,dark),-.16,H/2,.006,'firewire');
-  put(box(.34,.014,.065,.006,chrome),0,.012,0,null,fire);
-  const jack=put(mesh(new T.CylinderGeometry(.102,.102,.016,32),dark),.72,H/2,0,'jack');
-  put(box(.42,.019,.17,.009,dark),-.73,H/2,.005);
-  put(box(.24,.065,.155,.026,white),-.80,H/2+.028,.005,'hold');
-  const backLabel=put(label('iPod',.77,.30,'#666c6d'),0,.38,-.348);backLabel.rotation.y=Math.PI;
-  const cap=put(label('5GB',.36,.15,'#737879'),0,-1.03,-.348);cap.rotation.y=Math.PI;
-  const decal=put(mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({transparent:true,depthWrite:false})),0,0,-.353,null,root);decal.visible=false;decal.rotation.y=Math.PI;
+  const fire=put(keyedSocket(.49,.245,.018,chrome),-.16,H/2,.006,'firewire');
+  put(keyedSocket(.439,.196,.006,dark),0,.019,0,null,fire);
+  const tongue=put(box(.29,.012,.06,.004,dark),-.012,.028,0,null,fire);
+  const brass=new T.MeshStandardMaterial({color:0xbba676,metalness:.85,roughness:.3});
+  for(const z of [-.031,.031])for(const x of [-.092,0,.092])
+    put(box(.032,.009,.027,.003,brass),x,.008,z,null,tongue);
+  const jack=put(mesh(new T.CylinderGeometry(.113,.11,.015,48),chrome),.72,H/2,0,'jack');
+  put(mesh(new T.CylinderGeometry(.085,.085,.009,48),dark),0,.012,0,null,jack);
+  const collar=mesh(new T.TorusGeometry(.081,.006,8,48),chrome);collar.rotation.x=Math.PI/2;
+  put(collar,0,.018,0,null,jack);
+  put(box(.44,.019,.17,.009,dark),-.73,H/2,.005);
+  put(box(.145,.012,.104,.005,new T.MeshStandardMaterial({color:0xe48b3a})),-.81,H/2+.011,.005);
+  const slider=put(box(.24,.065,.155,.026,white),-.80,H/2+.028,.005,'hold');
+  for(const x of [-.051,0,.051])put(box(.009,.009,.088,.004,white),x,.034,0,null,slider);
+  const etch=put(engraving(),0,0,-.347);etch.rotation.y=Math.PI;
+  const stickers=makeStickers(root);
   const base={};function remember(){for(const [k,v] of Object.entries(parts))base[k]=v.position.clone()}remember();
-  let activeVisual=body,pressed='',press=0,turn=0,spin=0,decalMap;
+  let pressed='',press=0,turn=0,spin=0;
   const plugs={};
   for(const [key,w,d] of [['firewire',.41,.2],['jack',.12,.12]]){
-    const plug=box(w,.28,d,.026,chrome);root.add(plug);plug.name=key;plug.visible=false;plugs[key]={plug,depth:0,target:0};
+    const plug=box(w,.18,d,.019,chrome);
+    const grip=box(w+.045,.22,d+.035,.035,white);grip.position.y=.17;plug.add(grip);
+    const relief=mesh(new T.CylinderGeometry(.047,.063,.12,24),white);relief.position.y=.33;plug.add(relief);
+    root.add(plug);plug.name=key;plug.visible=false;plugs[key]={plug,depth:0,target:0};
   }
   async function loadCustom(url){
     const response=await fetch(url,{method:'HEAD'});if(!response.ok)return;
@@ -66,13 +85,11 @@ export function createHardware(os){
     }
     // Keep procedural controls visible for casing-only models.
     for(const [k,o] of Object.entries(parts)){if(!nodes[k])root.attach(o)}
-    body.visible=false;root.add(model);activeVisual=model;remember();
+    body.visible=false;root.add(model);remember();
     model.traverse(o=>{if(o.isMesh)o.castShadow=true});
   }
   body.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  function setDecal(image){decalMap?.dispose();decalMap=new T.Texture(image);decalMap.colorSpace=T.SRGBColorSpace;decalMap.needsUpdate=true;decal.material.map=decalMap;decal.material.needsUpdate=true;decal.visible=true}
-  function placeDecal(x,y,s){if(!decalMap)return;const ratio=decalMap.image.width/decalMap.image.height,w=Math.min(W*s,H*s*ratio),h=w/ratio;decal.scale.set(w,h,1);decal.position.x=-x*(W-.15-w)/2;decal.position.y=y*(H-.16-h)/2}
-  return {root,parts,texture,loadCustom,setDecal,placeDecal,press(k){pressed=k;press=1},rotate(delta){turn+=delta},plug(k){plugs[k].target=1-plugs[k].target},tick(dt){
+  return {root,parts,texture,loadCustom,stickers,press(k){pressed=k;press=1},rotate(delta){turn+=delta},plug(k){plugs[k].target=1-plugs[k].target;return Boolean(plugs[k].target)},tick(dt){
     const damp=1-Math.exp(-dt*20);spin+=(turn-spin)*damp;parts.wheel.rotation.z=-spin;
     press*=Math.exp(-dt*15);
     for(const k of ['select','menu','next','prev','play'])parts[k].position.z=base[k].z-(k===pressed?press*.025:0);

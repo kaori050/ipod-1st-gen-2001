@@ -34,7 +34,7 @@ The buttons, wheel and casing each have their own synthesized sounds. Devices wi
 
 Use **Add track** in the upper-right corner for music, or **Studio** for decals and the archive. **Add track** accepts local audio files, direct audio URLs and track links from YouTube Music, Spotify and SoundCloud. Streaming links use the service's embedded player, so availability depends on the track and your account. Use your device volume for Spotify.
 
-**Rear decal** lets you place an image on the steel back and adjust its size and position. Local files stay on your device. Refreshing clears imported tracks and decals. Returning to the archive pauses playback and keeps your place in the track.
+**Rear decal** lets you stack up to ten images on the steel back. Each new image goes on top. Transparent cutouts reveal the layers below. Select a layer to move, resize or remove it. Local files stay on your device. Refreshing clears imported tracks and decals. Returning to the archive pauses playback and keeps your place in the track.
 
 ## GitHub Pages
 

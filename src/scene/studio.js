@@ -30,8 +30,8 @@ export function createStudio(el,os,notice){
     pointer=e.pointerId;canvas.setPointerCapture(pointer);x=e.clientX;y=e.clientY;vx=vy=0;
     if(mode==='body'||mode==='screen'){mode='body';touch('lift');land=true}
     else if(mode==='wheel'){lastAngle=angle(e);remainder=0}
-    else if(['firewire','jack'].includes(mode)){device.plug(mode);touch('toggle')}
-    else{touch(mode==='hold'?'toggle':'button');device.press(mode);os.action(mode)}
+    else if(['firewire','jack'].includes(mode)){const inserted=device.plug(mode);touch(mode==='jack'?'jack':inserted?'plug':'unplug')}
+    else{touch(mode==='hold'?'toggle':mode==='select'?'select':'button');device.press(mode);os.action(mode)}
   };
   canvas.onpointermove=e=>{
     if(pointer===null){canvas.style.cursor=hit(e)?'grab':'default';return}if(e.pointerId!==pointer)return;
@@ -57,5 +57,5 @@ export function createStudio(el,os,notice){
     renderer.render(scene,camera);requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return {setDecal:device.setDecal,placeDecal:device.placeDecal,rear(){end();vx=vy=0;root.rotation.set(-.04,Math.PI,0)},pause(){active=false;end()},resume(){if(active)return;active=true;resize();last=performance.now();requestAnimationFrame(frame)}};
+  return {stickers:device.stickers,rear(){end();vx=vy=0;root.rotation.set(-.04,Math.PI,0)},pause(){active=false;end()},resume(){if(active)return;active=true;resize();last=performance.now();requestAnimationFrame(frame)}};
 }
